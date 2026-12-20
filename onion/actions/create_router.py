@@ -75,13 +75,118 @@ def create_router(input_name: str, version: int, use_module: bool = False) -> No
 
 
 def create_father_router_file(router_file: Path, plural_name: str, version: int):
+    content = router_file.read_text(encoding="utf-8")
+    fn_header = f"def register_v{version}_routers("
+    if fn_header in content or "app.include_router(" in content:
+        _update_flat_router_file(router_file, content, plural_name, version)
+        return
+
+    _update_legacy_router_file(router_file, content, plural_name, version)
+
+
+def _update_flat_router_file(
+    router_file: Path, content: str, plural_name: str, version: int
+) -> None:
+    router_name = f"{plural_name}_router"
+    import_line = f"from .{plural_name}.{plural_name}_router import {router_name}"
+    formatted_plural_name = plural_name.replace("_", "-")
+    tuple_entry = f'        ("/{formatted_plural_name}", {router_name}),'
+    include_line = (
+        f'    app.include_router({router_name}, '
+        f'prefix="/api/v{version}/{formatted_plural_name}", tags=["apiV{version}"])'
+    )
+
+    lines = content.splitlines()
+    has_import = any(
+        f"import {router_name}" in line or line.strip() == import_line
+        for line in lines
+    )
+    has_entry = any(
+        f", {router_name})" in line
+        or f"app.include_router({router_name}" in line
+        for line in lines
+    )
+
+    if not has_import:
+        insert_idx = 0
+        for i, line in enumerate(lines):
+            stripped = line.strip()
+            if stripped.startswith(f"def register_v{version}_routers("):
+                insert_idx = i
+                break
+            if stripped.startswith("from .") or stripped.startswith("from fastapi"):
+                insert_idx = i + 1
+        while insert_idx > 0 and lines[insert_idx - 1].strip() == "":
+            insert_idx -= 1
+        if insert_idx > 0 and lines[insert_idx - 1].rstrip().endswith("("):
+            while insert_idx < len(lines) and ")" not in lines[insert_idx]:
+                insert_idx += 1
+            if insert_idx < len(lines):
+                insert_idx += 1
+        lines.insert(insert_idx, import_line)
+
+    if not has_entry:
+        # Prioridad 1: insertar en `routers: list[tuple[str, APIRouter]] = [`
+        list_start = next(
+            (
+                i
+                for i, line in enumerate(lines)
+                if line.strip().startswith("routers") and line.rstrip().endswith("[")
+            ),
+            None,
+        )
+        if list_start is not None:
+            list_end = next(
+                (
+                    i
+                    for i in range(list_start + 1, len(lines))
+                    if lines[i].strip() == "]"
+                ),
+                None,
+            )
+            if list_end is not None:
+                lines.insert(list_end, tuple_entry)
+                router_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                return
+
+        # Prioridad 2: insertar `app.include_router(...)` directo en register_vN_routers
+        fn_idx = next(
+            (
+                i
+                for i, line in enumerate(lines)
+                if line.strip().startswith(f"def register_v{version}_routers(")
+            ),
+            None,
+        )
+        if fn_idx is None:
+            lines.extend(["", f"def register_v{version}_routers(app: FastAPI) -> None:"])
+            fn_idx = len(lines) - 1
+
+        insert_at = len(lines)
+        for i in range(fn_idx + 1, len(lines)):
+            line = lines[i]
+            if line.strip() and not line.startswith((" ", "\t")):
+                insert_at = i
+                break
+        while insert_at > fn_idx + 1 and lines[insert_at - 1].strip() == "":
+            insert_at -= 1
+        if insert_at == fn_idx + 2 and lines[fn_idx + 1].strip() == "pass":
+            lines[fn_idx + 1] = include_line
+        else:
+            lines.insert(insert_at, include_line)
+
+    router_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _update_legacy_router_file(
+    router_file: Path, content: str, plural_name: str, version: int
+) -> None:
     import_line = (
         f"from .{plural_name}.{plural_name}_router import {plural_name}_router\n"
     )
     formatted_plural_name = plural_name.replace("_", "-")
     include_route_line = f"router_v{version}.include_router({plural_name}_router, prefix='/{formatted_plural_name}')\n"
-    file = router_file.open("r")
-    lines = file.readlines()
+    lines = content.splitlines(keepends=True)
     header: str = ""
     middle: str = ""
     imports_relative_lines = []
@@ -97,24 +202,8 @@ def create_father_router_file(router_file: Path, plural_name: str, version: int)
                 continue
             route_include_lines.append(line)
 
-    file.close()
-
-    imports_relative_lines = [
-        *imports_relative_lines,
-        import_line,
-    ]
-
-    route_include_lines = [
-        *route_include_lines,
-        include_route_line,
-    ]
-
-    imports_relative_lines = set(imports_relative_lines)
-    route_include_lines = set(route_include_lines)
-
-    imports_relative_lines = list(imports_relative_lines)
-    route_include_lines = list(route_include_lines)
-
+    imports_relative_lines = list(set([*imports_relative_lines, import_line]))
+    route_include_lines = list(set([*route_include_lines, include_route_line]))
     imports_relative_lines.sort()
     route_include_lines.sort()
 
@@ -129,6 +218,4 @@ def create_father_router_file(router_file: Path, plural_name: str, version: int)
         "\n",
     ]
 
-    file = router_file.open("w")
-    file.writelines(output_lines)
-    file.close()
+    router_file.write_text("".join(output_lines), encoding="utf-8")

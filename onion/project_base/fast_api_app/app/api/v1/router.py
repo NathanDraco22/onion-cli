@@ -1,7 +1,16 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, FastAPI
 
 from .examples.examples_router import examples_router
 
-router_v1 = APIRouter(tags=["apiV1"])
 
-router_v1.include_router(examples_router, prefix="/examples")
+def register_v1_routers(app: FastAPI) -> None:
+    base_prefix = "/api/v1"
+    routers: list[tuple[str, APIRouter]] = [
+        ("/examples", examples_router),
+    ]
+    for route_prefix, router in routers:
+        app.include_router(
+            router,
+            prefix=f"{base_prefix}{route_prefix}",
+            tags=["apiV1"],
+        )

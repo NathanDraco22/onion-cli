@@ -1,12 +1,19 @@
 from string import Template
 
 version_router_file_template_content = Template(
-    """from fastapi import APIRouter
+    """from fastapi import APIRouter, FastAPI
 
 
-router_v${api_version} = APIRouter(tags=["apiV${api_version}"])
-
-
+def register_v${api_version}_routers(app: FastAPI) -> None:
+    base_prefix = "/api/v${api_version}"
+    routers: list[tuple[str, APIRouter]] = [
+    ]
+    for route_prefix, router in routers:
+        app.include_router(
+            router,
+            prefix=f"{base_prefix}{route_prefix}",
+            tags=["apiV${api_version}"],
+        )
 """
 )
 

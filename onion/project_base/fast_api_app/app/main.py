@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
-from api.v1.router import router_v1
+from api.v1.router import register_v1_routers
 from app_lifespan import lifespan
 
 load_dotenv()
@@ -19,4 +19,4 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.include_router(router_v1, prefix="/api/v1")
+register_v1_routers(app)
