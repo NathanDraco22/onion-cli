@@ -26,6 +26,8 @@ from onion.actions.dart.create_service import create_service
 from onion.actions.dart.create_response import create_list_response
 from onion.actions.project.copy_fastapi_project import copy_fastapi_project
 from onion.actions.project.copy_fastapi_full_project import copy_fastapi_full_project
+from onion.actions.project.copy_go_project import copy_go_project
+from onion.actions.go import create_go_repo, create_go_router, create_go_crud
 
 from onion.utils.string_utils import is_plural_english
 from onion.utils.dart.barrelfile_util import create_barrel_file
@@ -75,6 +77,31 @@ def fastapi_init(
     copy_fastapi_full_project(output_dir, force)
 
     print("[green]fastapi project initialized :heavy_check_mark:[/green]")
+    for folder in Mediator().output_folders:
+        print(f"[yellow]{folder}[/yellow]")
+
+
+@project_app.command("go-init", help="initialize complete Go/chi project from template")
+def go_init(
+    name: str = Argument(
+        help="project name or directory path",
+    ),
+    module: str | None = Option(
+        default=None,
+        help="Go module path (e.g., github.com/okf-tec/my_service)",
+    ),
+    output_dir: str = Option(
+        default=".",
+        help="parent output directory (default: current directory)",
+    ),
+    force: bool = Option(
+        default=False,
+        help="force overwrite if directory exists",
+    ),
+):
+    copy_go_project(name, module_path=module, output_dir=output_dir, force=force)
+
+    print("[green]go project initialized :heavy_check_mark:[/green]")
     for folder in Mediator().output_folders:
         print(f"[yellow]{folder}[/yellow]")
 
@@ -377,8 +404,129 @@ def dart_res(
         print(f"[yellow]{folder}[/yellow]")
 
 
-if __name__ == "__main__":
-    app()
+@app.command("go-crud", help="create Go router, controller, repo and filterparams")
+def go_crud(
+    names: list[str] = Argument(help="entity name or list of names"),
+    version: int = Option(help="version example: 1"),
+    output_dir: str = Option(
+        default=".",
+        help="project directory (default: current directory)",
+    ),
+    module: str | None = Option(
+        default=None,
+        help="Go module path (optional, auto-detected from go.mod)",
+    ),
+):
+    for name in names:
+        if is_plural_english(name):
+            raise Exception("plural names are not allowed")
+
+    for name in names:
+        create_go_crud(name, version, output_dir=output_dir, module_path=module, with_mongo=False)
+
+    print("[green]go crud created :heavy_check_mark:[/green]")
+    for folder in Mediator().output_folders:
+        print(f"[yellow]{folder}[/yellow]")
+
+
+@app.command("go-crud-mongo", help="create Go router, controller, repo, filterparams and Mongo datasource")
+def go_crud_mongo(
+    names: list[str] = Argument(help="entity name or list of names"),
+    version: int = Option(help="version example: 1"),
+    output_dir: str = Option(
+        default=".",
+        help="project directory (default: current directory)",
+    ),
+    module: str | None = Option(
+        default=None,
+        help="Go module path (optional, auto-detected from go.mod)",
+    ),
+):
+    for name in names:
+        if is_plural_english(name):
+            raise Exception("plural names are not allowed")
+
+    for name in names:
+        create_go_crud(name, version, output_dir=output_dir, module_path=module, with_mongo=True)
+
+    print("[green]go crud with mongo created :heavy_check_mark:[/green]")
+    for folder in Mediator().output_folders:
+        print(f"[yellow]{folder}[/yellow]")
+
+
+@app.command("go-repo", help="create Go repository, datasource, models and filterparams")
+def go_repo(
+    names: list[str] = Argument(help="entity name or list of names"),
+    version: int = Option(help="version example: 1"),
+    output_dir: str = Option(
+        default=".",
+        help="project directory (default: current directory)",
+    ),
+    module: str | None = Option(
+        default=None,
+        help="Go module path (optional, auto-detected from go.mod)",
+    ),
+):
+    for name in names:
+        if is_plural_english(name):
+            raise Exception("plural names are not allowed")
+
+    for name in names:
+        create_go_repo(name, version, output_dir=output_dir, module_path=module, with_mongo=False)
+
+    print("[green]go repository created :heavy_check_mark:[/green]")
+    for folder in Mediator().output_folders:
+        print(f"[yellow]{folder}[/yellow]")
+
+
+@app.command("go-repo-mongo", help="create Go repository, Mongo datasource, models and filterparams")
+def go_repo_mongo(
+    names: list[str] = Argument(help="entity name or list of names"),
+    version: int = Option(help="version example: 1"),
+    output_dir: str = Option(
+        default=".",
+        help="project directory (default: current directory)",
+    ),
+    module: str | None = Option(
+        default=None,
+        help="Go module path (optional, auto-detected from go.mod)",
+    ),
+):
+    for name in names:
+        if is_plural_english(name):
+            raise Exception("plural names are not allowed")
+
+    for name in names:
+        create_go_repo(name, version, output_dir=output_dir, module_path=module, with_mongo=True)
+
+    print("[green]go repository with mongo created :heavy_check_mark:[/green]")
+    for folder in Mediator().output_folders:
+        print(f"[yellow]{folder}[/yellow]")
+
+
+@app.command("go-router", help="create Go router and controller and register in version router")
+def go_router(
+    names: list[str] = Argument(help="entity name or list of names"),
+    version: int = Option(help="version example: 1"),
+    output_dir: str = Option(
+        default=".",
+        help="project directory (default: current directory)",
+    ),
+    module: str | None = Option(
+        default=None,
+        help="Go module path (optional, auto-detected from go.mod)",
+    ),
+):
+    for name in names:
+        if is_plural_english(name):
+            raise Exception("plural names are not allowed")
+
+    for name in names:
+        create_go_router(name, version, output_dir=output_dir, module_path=module)
+
+    print("[green]go router created :heavy_check_mark:[/green]")
+    for folder in Mediator().output_folders:
+        print(f"[yellow]{folder}[/yellow]")
 
 
 @app.command(help="create barrel file (export.dart) in a directory")
@@ -395,3 +543,7 @@ def barrel(
 
     for folder in Mediator().output_folders:
         print(f"[yellow]{folder}[/yellow]")
+
+
+if __name__ == "__main__":
+    app()

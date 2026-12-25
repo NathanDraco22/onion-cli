@@ -1,0 +1,28 @@
+# Binarios y artefactos de compilación
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+server
+
+# Pruebas y cobertura
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Entorno y secretos
+.env
+.env.local
+.env.*.local
+
+# Editores / Sistema
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

@@ -1,5 +1,15 @@
 # Contexto de Conversación con Gemini
 
+## v0.9.0 — Comandos Go/chi (Operación GO Fase 3)
+
+- **`project go-init`**: copia `onion/project_base/go_onion_template/` (Go 1.27, `chi/v5`, `mongo-driver/v2`) y reescribe el `module` path en `go.mod`, `*.go` y `README.md`.
+- **`go-repo` / `go-repo-mongo`**: genera `internal/filterparams/v{v}/`, `models/`, `data/` (`InMemory` y opcionalmente `Mongo`) y `{plural}_repository.go`.
+- **`go-router`**: genera `{plural}_controller.go` y `{plural}_router.go` y registra la ruta de forma idempotente en `internal/api/v{v}/router.go` usando `// ONION:V{v}_ROUTERS`.
+- **`go-crud` / `go-crud-mongo`**: combina `go-repo` + `go-router`.
+- **Templates y utilidades**: `onion/templates/go/` y `onion/utils/go/module_util.py`.
+- **Tests**: `test/test_go_generators.py` con pytest (unitarios + E2E real con `go vet ./...`, `go build ./...`, `go test ./...`).
+- **Versión**: `0.8.0` → `0.9.0`.
+
 ## v0.8.0 — Flutter responsive y alcance de cubits
 
 - **`dart-cubit`**: genera `{output_dir}/{plural_name}/` (antes `{name}_cubit/`); nuevo flag `--business-package` para importar `package:{name}/{name}.dart`.
