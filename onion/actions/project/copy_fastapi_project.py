@@ -21,7 +21,11 @@ def copy_fastapi_project(
 
     if app_output_path.exists():
         shutil.rmtree(app_output_path)
-    shutil.copytree(app_base_path, app_output_path)
+    shutil.copytree(
+        app_base_path,
+        app_output_path,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
 
     project_name = output_path.name
     variations = get_entity_name_variations(project_name)

@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from api.v1.router import register_v1_routers
 from app_lifespan import lifespan
+from core.errors import register_domain_error_handler
 
 load_dotenv()
 
@@ -19,4 +20,5 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+register_domain_error_handler(app)
 register_v1_routers(app)

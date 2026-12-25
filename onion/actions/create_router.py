@@ -15,12 +15,19 @@ from onion.utils.string_utils import (
 )
 
 
+from onion.utils.dir_utils import resolve_python_app_base_path
+
+
 def _get_base_path() -> Path:
-    user_folder = Mediator().user_output_folder
-    return Path(user_folder) if user_folder else Path("app")
+    return resolve_python_app_base_path("app")
 
 
-def create_router(input_name: str, version: int, use_module: bool = False) -> None:
+def create_router(
+    input_name: str,
+    version: int,
+    use_module: bool = False,
+    use_mongo: bool = False,
+) -> None:
     print("Creating router...")
     name = get_entity_name_variations(input_name).single_name
 
@@ -55,7 +62,11 @@ def create_router(input_name: str, version: int, use_module: bool = False) -> No
 
     if use_module:
         router_content = get_api_router_with_module_template(name, version)
-        controller_content = get_controller_class_with_module_template(name, version)
+        controller_content = get_controller_class_with_module_template(
+            name,
+            version,
+            use_mongo=use_mongo,
+        )
     else:
         router_content = get_basic_router_template(name, version)
         controller_content = get_basic_controller_template(name)

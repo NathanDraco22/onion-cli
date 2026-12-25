@@ -2,15 +2,24 @@ from pathlib import Path
 from onion.mediators import Mediator
 
 
-def _get_base_path(fallback: str) -> Path:
+def resolve_python_app_base_path(fallback: str = "app") -> Path:
     user_folder = Mediator().user_output_folder
-    return Path(user_folder) if user_folder else Path(fallback)
+    if not user_folder:
+        return Path(fallback)
+    candidate = Path(user_folder)
+    if candidate.name != "app" and (candidate / "app").is_dir():
+        return candidate / "app"
+    return candidate
+
+
+def _get_base_path(fallback: str) -> Path:
+    return resolve_python_app_base_path(fallback)
 
 
 def create_repos_directory(name: str, version: int) -> Path:
     base_folder = _get_base_path("app")
     if not base_folder.exists():
-        base_folder.mkdir()
+        base_folder.mkdir(parents=True, exist_ok=True)
 
     # check "repos" folder
     module_folder_path = base_folder / "repos"
@@ -33,7 +42,7 @@ def create_repos_directory(name: str, version: int) -> Path:
 def create_generated_output_directory(name: str) -> Path:
     base_folder = _get_base_path("generated_output")
     if not base_folder.exists():
-        base_folder.mkdir()
+        base_folder.mkdir(parents=True, exist_ok=True)
 
     # check "generated/{name}" folder
     output_folder_path = base_folder / name

@@ -7,9 +7,11 @@ from onion.templates.base_mongo_collection_template import (
 from onion.utils.file_utils import gen_init
 
 
+from onion.utils.dir_utils import resolve_python_app_base_path
+
+
 def _get_base_path() -> Path:
-    user_folder = Mediator().user_output_folder
-    return Path(user_folder) if user_folder else Path("app")
+    return resolve_python_app_base_path("app")
 
 
 def create_mongo_service():

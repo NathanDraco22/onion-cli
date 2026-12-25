@@ -1,13 +1,13 @@
 import os
-from typing import Any, Literal
+from typing import Any
 
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.collection import AsyncCollection
 
-DatabaseName = Literal["MyDatabase"]
-
 
 class MongoService:
+    """Servicio MongoDB con soporte DB-per-tenant resuelto dinámicamente."""
+
     def __new__(cls):
         if not hasattr(cls, "instance"):
             cls.instance = super().__new__(cls)
@@ -28,10 +28,11 @@ class MongoService:
     def get_collection(
         self,
         collection_name: str,
-        database_name: DatabaseName = "MyDatabase",
+        database_name: str | None = None,
     ) -> AsyncCollection[dict[str, Any]]:
         client = self._get_client()
-        db = client.get_database(database_name)
+        resolved_db = database_name or os.getenv("MONGO_DB", "MyDatabase")
+        db = client.get_database(resolved_db)
         return db.get_collection(collection_name)
 
     async def create_indexes(self) -> None:

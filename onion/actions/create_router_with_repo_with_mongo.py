@@ -6,4 +6,4 @@ from .create_router import create_router
 def create_router_with_repo_with_mongo(name: str, version: int) -> None:
     create_mongo_collection(name, version)
     create_repo(name, version, True)
-    create_router(name, version, True)
+    create_router(name, version, True, use_mongo=True)

@@ -6,7 +6,8 @@ model_template_file_content = Template(
 
 
 class Base${Name}(BaseModel):
-    pass
+    name: str
+    description: str = ""
 
 
 class Create${Name}(Base${Name}):
@@ -14,17 +15,19 @@ class Create${Name}(Base${Name}):
 
 
 class Update${Name}(BaseModel):
-    pass
+    name: str | None = None
+    description: str | None = None
 
 
 class ${Name}InDb(Base${Name}):
     id: str
-    created_at: str
-    updated_at: str
+    created_at: int
+    updated_at: int
+    is_deleted: bool = False
 """
 )
 
 
-def get_model_template(singular_name: str):
+def get_model_template(singular_name: str) -> str:
     variations = get_entity_name_variations(singular_name)
     return model_template_file_content.substitute(Name=variations.Name)

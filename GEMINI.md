@@ -1,5 +1,15 @@
 # Contexto de Conversación con Gemini
 
+## v0.10.0 — Paridad de generadores Python con Go
+
+- **Nuevos templates de soporte**: `onion/templates/filter_params_template.py`, `onion/templates/domain_error_template.py` y `onion/templates/tenant_template.py`.
+- **Contratos actualizados**: `Base/Create/Update/InDb` (`name`, `description`, `id` UUID v4, `created_at`/`updated_at: int` ms, `is_deleted: bool`), `Protocol` + `InMemory` + `Mongo` datasources, DI en repository con CRUD completo (sin `NotImplementedError`), soft delete, `ListResponse` (`count`/`data`), `Annotated[XFilterParams, Query()]`, `201 Created` y `204 No Content`.
+- **Handlers globales de error**: `DomainError` (incluye `reason` siempre, incluso `""`), `DomainError.internal()` + handler `Exception → 500 INTERNAL_ERROR`, y `RequestValidationError → 400` (`INVALID_FILTER_PARAM`, `INVALID_JSON_BODY`, `VALIDATION_ERROR`).
+- **Multi-tenant opcional**: `core/tenant/context.py` (`ContextVar` + `X-Servin`) se genera pero **no se conecta por defecto** en `api/v1/router.py`.
+- **Plantilla `fast_api_app` y acciones**: `copy_fastapi_project` ignora `__pycache__`/`*.pyc`; `resolve_python_app_base_path()` resuelve automáticamente `--output-dir` hacia `<dir>/app/` si existe.
+- **Tests**: `test/test_python_generators.py` (`14 passed, 1 skipped` en suite completa).
+- **Versión**: `0.9.0` → `0.10.0`.
+
 ## v0.9.0 — Comandos Go/chi (Operación GO Fase 3)
 
 - **`project go-init`**: copia `onion/project_base/go_onion_template/` (Go 1.27, `chi/v5`, `mongo-driver/v2`) y reescribe el `module` path en `go.mod`, `*.go` y `README.md`.

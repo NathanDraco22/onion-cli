@@ -22,7 +22,7 @@ async def get_all_${plural_name}() -> Any:
 
 
 @${plural_name}_router.get("/{${single_name}_id}")
-async def get_${single_name}_by_id(${single_name}_id: str) -> Any: 
+async def get_${single_name}_by_id(${single_name}_id: str) -> Any:
     return await ${plural_name}_controller.get_${single_name}_by_id(${single_name}_id)
 
 
@@ -52,9 +52,13 @@ def get_basic_router_template(singular_entity_name: str, version: int) -> str:
 
 
 api_router_template_with_module_content = Template(
-    """from fastapi import APIRouter
+    """from typing import Annotated
 
-from repos.v${version}.${plural_name} import Create${Name}, Update${Name}, ${Name}InDb
+from fastapi import APIRouter, Query, status
+
+from filter_params.v${version}.${single_name}_filter_params import ${Name}FilterParams
+from repos.v${version}.${plural_name} import Create${Name}, ${Name}InDb, Update${Name}
+from responses.v1.list_response import ListResponse
 
 from .${plural_name}_controller import ${plural_name}_controller
 
@@ -62,14 +66,16 @@ from .${plural_name}_controller import ${plural_name}_controller
 ${plural_name}_router = APIRouter(tags=["${plural_name}V${version}"])
 
 
-@${plural_name}_router.post("")
+@${plural_name}_router.post("", status_code=status.HTTP_201_CREATED)
 async def create_${single_name}(body: Create${Name}) -> ${Name}InDb:
     return await ${plural_name}_controller.create_${single_name}(body)
 
 
 @${plural_name}_router.get("")
-async def get_all_${plural_name}() -> list[${Name}InDb]:
-    return await ${plural_name}_controller.get_all_${plural_name}()
+async def get_all_${plural_name}(
+    filters: Annotated[${Name}FilterParams, Query()],
+) -> ListResponse[${Name}InDb]:
+    return await ${plural_name}_controller.get_all_${plural_name}(filters)
 
 
 @${plural_name}_router.get("/{${single_name}_id}")
@@ -78,13 +84,16 @@ async def get_${single_name}_by_id(${single_name}_id: str) -> ${Name}InDb:
 
 
 @${plural_name}_router.patch("/{${single_name}_id}")
-async def update_${single_name}_by_id(${single_name}_id: str, body: Update${Name}) -> ${Name}InDb: 
+async def update_${single_name}_by_id(
+    ${single_name}_id: str,
+    body: Update${Name},
+) -> ${Name}InDb:
     return await ${plural_name}_controller.update_${single_name}_by_id(${single_name}_id, body)
 
 
-@${plural_name}_router.delete("/{${single_name}_id}")
-async def delete_${single_name}_by_id(${single_name}_id: str) -> ${Name}InDb:
-    return await ${plural_name}_controller.delete_${single_name}_by_id(${single_name}_id)
+@${plural_name}_router.delete("/{${single_name}_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_${single_name}_by_id(${single_name}_id: str) -> None:
+    await ${plural_name}_controller.delete_${single_name}_by_id(${single_name}_id)
 """
 )
 

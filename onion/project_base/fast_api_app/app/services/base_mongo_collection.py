@@ -1,15 +1,26 @@
-from typing import Self
+from typing import Any, Self
 
+from pymongo.asynchronous.collection import AsyncCollection
+
+from core.tenant import get_current_tenant
 from services.mongo_service import MongoService
 
 
 class BaseMongoCollection:
+    """Colección base con resolución dinámica multi-tenant por ContextVar."""
+
     collection_name: str = ""
     _instance: "BaseMongoCollection | None" = None
 
-    def __init__(self) -> None:
-        mongo_service = MongoService()
-        self._collection = mongo_service.get_collection(self.collection_name)
+    def __init__(self, mongo_service: MongoService | None = None) -> None:
+        self._mongo_service = mongo_service or MongoService()
+
+    def _get_collection(self) -> AsyncCollection[dict[str, Any]]:
+        tenant_id = get_current_tenant()
+        return self._mongo_service.get_collection(
+            self.collection_name,
+            database_name=tenant_id,
+        )
 
     @classmethod
     def get_instance(cls) -> Self:

@@ -13,9 +13,11 @@ from onion.utils.file_utils import gen_init
 from .create_mongo_service import create_mongo_service
 
 
+from onion.utils.dir_utils import resolve_python_app_base_path
+
+
 def _get_base_path() -> Path:
-    user_folder = Mediator().user_output_folder
-    return Path(user_folder) if user_folder else Path("app")
+    return resolve_python_app_base_path("app")
 
 
 def create_mongo_collection(input_name: str, version: int) -> None:
@@ -49,7 +51,10 @@ def create_mongo_collection(input_name: str, version: int) -> None:
     if not mongo_collection_file.exists():
         mongo_collection_file.touch()
 
-    mongo_collection_file.write_text(get_mongo_collection_class_template(name))
+    mongo_collection_file.write_text(
+        get_mongo_collection_class_template(name, version),
+        encoding="utf-8",
+    )
 
     gen_init(version_folder)
 
